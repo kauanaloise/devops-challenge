@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rey-mariadb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rey-mariadb
+  template:
+    metadata:
+      labels:
+        app: rey-mariadb
+    spec:
+      containers:
+        - name: mariadb
+          image: mariadb:11.4
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: rey-mariadb-secret
+                  key: mariadb-root-password
+
+            - name: MARIADB_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: rey-mariadb-secret
+                  key: mariadb-database
+
+            - name: MARIADB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: rey-mariadb-secret
+                  key: mariadb-user
+
+            - name: MARIADB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: rey-mariadb-secret
+                  key: mariadb-password
+
+          volumeMounts:
+            - name: mariadb-storage
+              mountPath: /var/lib/mysql
+
+      volumes:
+        - name: mariadb-storage
+          persistentVolumeClaim:
+            claimName: rey-mariadb-pvc
